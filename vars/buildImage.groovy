@@ -1,6 +1,6 @@
 #!/usr/bin/env groovy
 
-def call(string imageName) {
+def call(String imageName) {
     echo 'building the Docker image ...'
     withCredentials([usernamePassword(credentialsId: 'Dockerhub-repo', passwordVariable: 'PASS', usernameVariable: 'USER')
     ]) {
