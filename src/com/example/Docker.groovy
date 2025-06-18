@@ -6,7 +6,7 @@ class Docker implements Serializable {
     Docker(script) {
         this.script = script
     }
-// notify that this imageName variable is
+
     def buildDockerImage(String imageName) {
         script.echo 'building the Docker image ...'
         script.sh "docker build -t $imageName ."
@@ -22,5 +22,4 @@ class Docker implements Serializable {
     def dockerPush(String imageName) {
         script.sh "docker push $imageName"
     }
-
 }
