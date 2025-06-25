@@ -15,7 +15,7 @@ class Docker implements Serializable {
     def dockerLogin() {
         script.withCredentials([script.usernamePassword(credentialsId: 'Dockerhub-repo', passwordVariable: 'PASS', usernameVariable: 'USER')
         ]) {
-            script.sh 'echo $PASS | docker login -u $USER --password-stdin'
+            script.sh 'echo "$PASS" | docker login -u "$USER" --password-stdin'
         }
     }
 
