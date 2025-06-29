@@ -1,3 +1,4 @@
+/*
 #!/usr/bin/env groovy
 
 package com.example
@@ -23,6 +24,7 @@ class Docker implements Serializable {
         script.sh "docker push $imageName"
     }
 }
+*/
 
 #!/usr/bin/env groovy
 
