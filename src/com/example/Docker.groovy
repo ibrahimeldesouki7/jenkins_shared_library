@@ -46,7 +46,7 @@ class Docker implements Serializable {
 
         def matcher = script.readFile('pom.xml') =~ '<version>(.+)</version>'
         def version = matcher[0][1]
-        script.env.IMAGE_NAME = "$version-$script.BUILD_NUMBER"
+        script.env.IMAGE_NAME = "${IMAGE_REPO}:$version-$BUILD_NUMBER"
     }
 
     def buildImage(String imageName) {
