@@ -65,7 +65,7 @@ class Docker implements Serializable {
     def dockerPush(String imageName) {
         script.sh "docker push $imageName"
     }
-
+/*
     def deployApp(String TAG) {
         script.echo "deploying the Docker images $TAG to EC2 ..."
         def shellCmd = "bash ./server-cmds.sh $TAG"
@@ -82,10 +82,39 @@ class Docker implements Serializable {
         }
         // scp -v (verbose) for execution details and for debugging
     }
+*/
+    def deployApp(String TAG) {
+        echo 'Deploying Docker Compose file to EC2....'
 
+        def ec2Instance = "ec2-user@13.60.20.176"
+        def shellCmd = "bash ./server-cmds.sh ${IMAGE_NAME}"
+
+            // Jenkins securely creates and transfers a temporary .env file with secrets to the remote server for deployment, then deletes it locally for security.
+            // Load the password securely from Jenkins credentials
+            withCredentials([string(credentialsId: 'POSTGRES_PASSWORD', variable: 'PG_PASS')]) {
+
+                // Write a secure .env file dynamically
+                writeFile file: '.env', text: """
+                    IMAGE=${IMAGE_NAME}
+                    POSTGRES_PASSWORD=${PG_PASS}
+                    """
+
+                sshagent(['ec2-server-key']) {
+                    // Copy files to the EC2 instance
+                    sh "scp -o StrictHostKeyChecking=no .env ${ec2Instance}:/home/ec2-user/"
+                    sh "scp -o StrictHostKeyChecking=no server-cmds.sh ${ec2Instance}:/home/ec2-user/"
+                    sh "scp -o StrictHostKeyChecking=no docker-compose.yaml ${ec2Instance}:/home/ec2-user/"
+
+                    // Execute the script remotely
+                    sh "ssh -o StrictHostKeyChecking=no ${ec2Instance} ${shellCmd}"
+                }
+
+                // Clean up local .env (optional)
+                sh 'rm -f .env'
+    }
 
     def commitversionUpdate() {
-        script.withCredentials([script.usernamePassword(credentialsId: 'gitlab-credentials', passwordVariable: 'PASS', usernameVariable: 'USER')]) {
+        script.withCredentials([script.usernamePassword(credentialsId: 'GitLab-credentials', passwordVariable: 'PASS', usernameVariable: 'USER')]) {
             script.sh '''
                 git config --global user.email "jenkins@example.com"
 			    git config --global user.name "jenkins"
@@ -95,7 +124,7 @@ class Docker implements Serializable {
 			    git remote set-url origin https://\$USER:\$PASS@gitlab.com/group14822410/java-maven-app.git
                 git add .
                 git commit -m "ci: version bump"
-                git push origin HEAD:jenkins-job
+                git push origin HEAD:${BRANCH_NAME}
             '''
         }
     }
